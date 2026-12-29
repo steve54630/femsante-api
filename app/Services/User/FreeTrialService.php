@@ -3,6 +3,7 @@
 namespace App\Services\User;
 
 use App\Http\Request\User\FreeTrialRequest;
+use App\Models\UsedFreeTrial;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -43,7 +44,8 @@ class FreeTrialService
             ];
         }
 
-        if ($user->FREE_TRIAL_USED_AT !== null) {
+        // La seconde condition couvre un compte supprimé puis recréé avec la même adresse.
+        if ($user->FREE_TRIAL_USED_AT !== null || UsedFreeTrial::contains($user->EMAIL)) {
             return [
                 'success' => false,
                 'error' => 'L\'essai gratuit a déjà été utilisé sur ce compte',

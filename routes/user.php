@@ -7,7 +7,8 @@ use App\Http\Controllers\User\{
     ConnectUserController,
     UpdateUserController,
     CheckEmailController,
-    FreeTrialController
+    FreeTrialController,
+    DeleteAccountController
 };
 
 Route::post('/register', RegisterUserController::class);
@@ -16,3 +17,4 @@ Route::post('/connect', ConnectUserController::class);
 Route::post('/update', UpdateUserController::class);
 Route::post('/check-email', CheckEmailController::class);
 Route::post('/free-trial', FreeTrialController::class);
+Route::post('/delete-account', DeleteAccountController::class)->middleware('throttle:5,1');
