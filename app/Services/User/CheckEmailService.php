@@ -2,6 +2,7 @@
 
 namespace App\Services\User;
 
+use App\Models\UsedFreeTrial;
 use App\Models\User;
 
 class CheckEmailService
@@ -28,6 +29,9 @@ class CheckEmailService
 
         return [
             'success' => true,
+            // Permet à l'appli de ne pas proposer un essai qui serait refusé après la
+            // création du compte.
+            'trialAvailable' => !UsedFreeTrial::contains($email),
             'http_code' => 200,
         ];
     }

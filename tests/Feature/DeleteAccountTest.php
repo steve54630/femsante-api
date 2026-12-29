@@ -142,6 +142,19 @@ class DeleteAccountTest extends TestCase
             ->assertJson(['success' => false]);
     }
 
+    public function test_check_email_signale_un_essai_deja_utilise(): void
+    {
+        $this->postJson('/api/user/check-email', ['email' => self::EMAIL])
+            ->assertOk()
+            ->assertJson(['trialAvailable' => true]);
+
+        UsedFreeTrial::remember(self::EMAIL);
+
+        $this->postJson('/api/user/check-email', ['email' => self::EMAIL])
+            ->assertOk()
+            ->assertJson(['trialAvailable' => false]);
+    }
+
     public function test_les_tentatives_sont_limitees(): void
     {
         $this->createUser();
