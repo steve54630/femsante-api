@@ -3,23 +3,20 @@
 namespace App\Services\User;
 
 use App\Http\Request\User\DeleteAccountRequest;
-use App\Models\PaymentOrder;
-use App\Models\UsedFreeTrial;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Suppression définitive d'un compte (exigence App Store / Google Play et droit à
- * l'effacement).
- *
- * Supprimés : le compte, ses jetons et les commandes jamais payées.
- * Conservés : les paiements capturés ou consommés (obligations comptables) et, si l'essai
- * gratuit a été utilisé, une empreinte de l'adresse (lutte contre les abus).
+ * Suppression définitive d'un compte demandée depuis l'application (exigence App Store /
+ * Google Play et droit à l'effacement). Ce qui est effacé est défini par [AccountEraser].
  */
 class DeleteAccountService
 {
+    public function __construct(private readonly AccountEraser $eraser)
+    {
+    }
+
     public function __invoke(DeleteAccountRequest $request): array
     {
         $email = $request->input('email');
@@ -37,18 +34,7 @@ class DeleteAccountService
         }
 
         try {
-            DB::transaction(function () use ($user) {
-                if ($user->FREE_TRIAL_USED_AT !== null) {
-                    UsedFreeTrial::remember($user->EMAIL);
-                }
-
-                PaymentOrder::where('email', $user->EMAIL)
-                    ->where('status', 'created')
-                    ->delete();
-
-                $user->tokens()->delete();
-                $user->delete();
-            });
+            $this->eraser->erase($user);
         } catch (\Exception $e) {
             Log::error('Suppression de compte impossible', ['exception' => $e->getMessage()]);
 
